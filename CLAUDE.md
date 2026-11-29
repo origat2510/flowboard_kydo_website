@@ -30,7 +30,7 @@ _Last updated: 2026-11-29._
 
 **Product and pricing:** FlowBoard by KYDO: a wooden balance board ("באלאנס בורד") made of **"עץ בירץ' (ליבנה) רב-שכבתי מבוקר"** (never "עץ לבוד") with a cork roller and a wooden wall mount, in 3 designs: לוטוס לבן, הגל הגדול, לוטוס ורוד. **₪329 for every model**, flat, no sale framing. Includes **free home delivery anywhere in Israel, up to 7 business days**, or **free self-pickup from Tel Aviv-Yafo** arranged in advance on WhatsApp. Product truth, voice and evidence rules live in `PRODUCT.md`.
 
-**Pages:** `index.html` (all CSS and JS inline), `terms.html`, `shipping.html`, `cancellation.html` (returns and online cancellation form), `privacy.html`, `accessibility.html`. Canonical, `og:url` and share-image URLs are absolute on `https://kydo.co.il`.
+**Pages:** `index.html` (all CSS and JS inline), `thank-you.html` (post-payment page, `noindex`, not linked from the site), `terms.html`, `shipping.html`, `cancellation.html` (returns and online cancellation form), `privacy.html`, `accessibility.html`. Canonical, `og:url` and share-image URLs are absolute on `https://kydo.co.il`.
 
 **Copy and design polish (2026-11-24):** nav link to `#concept` reads "ה-FlowBoard" (desktop and mobile), nav CTAs read "להזמנה"; the KPI strip's "3 עיצובים" uses an inline lotus SVG; the gallery heading has no subtitle; spec table rows are "נשיאת משקל" and "הדפסת UV בחדות גבוהה, עמידה בפני שחיקה ודהייה". The logo PNG is dark brown on transparent, so every page's footer recolors it with `footer .logo img { height: 64px; filter: brightness(0) invert(0.93) sepia(0.22); }` (warm off-white); keep that rule on any new page.
 
@@ -48,7 +48,7 @@ _Last updated: 2026-11-29._
 
 **Order delivery:** on submit the order is POSTed as JSON to **Web3Forms** (`https://api.web3forms.com/submit`) with `access_key` (from `config/payment.js`), subject `הזמנה חדשה באתר KYDO - מספר <id>`, `from_name: "KYDO Website"`, and Hebrew fields: מספר הזמנה, דגם, שיטת קבלה, כתובת, הערות לשליח, שם, טלפון, אימייל, סה״כ לתשלום, קישור תשלום. Order ids look like `KYDO-YYMMDD-NNNN`. FormSubmit is only a fallback when the key is empty. If sending fails, the confirmation offers the customer one-tap sending via WhatsApp or email so no order is lost.
 
-**Meta Pixel (2026-11-29):** Pixel ID `1838399194016494`. The official base code (with `<noscript>`) sits right before `</head>` in all 6 pages and sends `PageView` on every load; any new page must get the same snippet. Events in `index.html`'s order-form script, all through a guarded `track()` helper so a blocked pixel never breaks ordering: `ViewContent` once per model when it is chosen (card button or radio), `AddToCart` on a product card's "הזמינו עכשיו" (there is no cart), `InitiateCheckout` + `Lead` on a valid order submit (value 329, `ILS`, eventID from the order id). There is **no `Purchase` yet**: payment happens off-site and no thank-you page exists. `privacy.html` already discloses Meta Pixel.
+**Meta Pixel (2026-11-29):** Pixel ID `1838399194016494`. The official base code (with `<noscript>`) sits right before `</head>` in all 6 pages and sends `PageView` on every load; any new page must get the same snippet. Events in `index.html`'s order-form script, all through a guarded `track()` helper so a blocked pixel never breaks ordering: `ViewContent` once per model when it is chosen (card button or radio), `AddToCart` on a product card's "הזמינו עכשיו" (there is no cart), `InitiateCheckout` + `Lead` on a valid order submit (value 329, `ILS`, eventID from the order id). `thank-you.html` fires `Purchase` (`value: 329, currency: 'ILS'`) on every load. It is meant to be the payment processor's success-redirect URL (`https://kydo.co.il/thank-you.html`); a refresh or a direct visit counts as another purchase. `privacy.html` already discloses Meta Pixel.
 
 **Payment settings — `config/payment.js`** (the only file to edit for payments):
 - `paymentLinks['white-lotus' | 'great-wave' | 'pink-lotus']`: currently **empty**. Empty → the customer sees an order confirmation and a representative sends a payment link. Filled → the order is sent, then the customer is redirected to that model's payment page.
@@ -59,8 +59,8 @@ _Last updated: 2026-11-29._
 - [ ] Tell grow the 2 missing terms items (age limit, product liability) are live on https://kydo.co.il/terms.html and ask for final approval.
 - [ ] Place one real test order on https://kydo.co.il and confirm it arrives through Web3Forms.
 - [ ] When the payment company (grow / PayPlus) approves, paste the three payment links into `config/payment.js` and push.
-- [ ] Once payment links exist, add a thank-you page the processor redirects to after a successful payment and fire `Purchase` (value 329, `ILS`) there.
-- [ ] Check in Meta Events Manager (Test Events) that PageView, ViewContent, AddToCart, InitiateCheckout and Lead arrive from https://kydo.co.il.
+- [ ] When setting up the grow / PayPlus payment pages, set the success-redirect URL to https://kydo.co.il/thank-you.html (and only the success one, never the failure/cancel one).
+- [ ] Check in Meta Events Manager (Test Events) that PageView, ViewContent, AddToCart, InitiateCheckout, Lead and Purchase arrive from https://kydo.co.il.
 - [ ] Have the return-shipping wording in `cancellation.html` checked against the law / the payment company's guidelines.
 - [ ] If a marketing opt-in is ever added, it must default to unchecked (see Legal & Compliance §3).
 

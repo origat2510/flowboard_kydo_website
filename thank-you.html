@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>התשלום התקבל, תודה על ההזמנה | KYDO</title>
+  <meta name="description" content="התשלום על FlowBoard התקבל בהצלחה. תודה שהזמנתם מ-KYDO." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://kydo.co.il/thank-you.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ===========================================
+       RESET & ROOT
+    =========================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    :root {
+      --bg:           #E8F5F8;
+      --bg-alt:       #D8EDF2;
+      --card:         #FFFFFF;
+      --card-2:       #F0F8FC;
+      --dark:         #030A15;
+      --dark-2:       #050E1C;
+      --text:         #0C1C30;
+      --muted:        #4A6580;
+      --accent:       #0E47A1;
+      --accent-hov:   #0A3480;
+      --accent-lt:    #2D70E8;
+      --border:       #B4D4E4;
+      --white:        #FFFFFF;
+      --sand:         #F4EFE7;   /* warm light ground, echoes the natural wood */
+      --sand-line:    #E3D9C9;
+      --r:            12px;
+      --sh:           0 4px 24px rgba(14,71,161,0.08);
+      --sh-lg:        0 16px 56px rgba(14,71,161,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      direction: rtl;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img, svg { display: block; }
+
+    .container {
+      max-width: 1100px;
+      margin-inline: auto;
+      padding-inline: 1.5rem;
+    }
+
+    /* ===========================================
+       BUTTONS
+    =========================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.85rem 1.85rem;
+      border-radius: 8px;
+      font-family: 'Heebo', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      border: 2px solid transparent;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      line-height: 1;
+      min-height: 44px;
+    }
+    .btn-primary { background: var(--accent); color: var(--white); }
+    .btn-primary:hover {
+      background: var(--accent-hov);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(45,112,232,0.4);
+    }
+    .nowrap { white-space: nowrap; }
+    .btn-sm { padding: 0.58rem 1.15rem; font-size: 0.87rem; border-radius: 7px; }
+
+    /* ===========================================
+       PAGE HEADER
+    =========================================== */
+    #page-header {
+      position: fixed;
+      top: 0; inset-inline: 0;
+      z-index: 100;
+      padding: 0.72rem 0;
+      background: rgba(232,245,248,0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 0 rgba(14,71,161,0.1), 0 2px 12px rgba(14,71,161,0.08);
+    }
+    #page-header .nav-inner { display: flex; justify-content: space-between; align-items: center; }
+    .logo { text-decoration: none; display: inline-flex; align-items: center; }
+    .logo img { height: 68px; width: auto; display: block; }
+
+    /* ===========================================
+       THANK-YOU
+    =========================================== */
+    main { display: block; }
+    .thanks {
+      background: var(--sand);
+      border-bottom: 1px solid var(--sand-line);
+      padding-block: 8rem 5.5rem;
+    }
+    .thanks-card {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      max-width: 960px;
+      margin-inline: auto;
+      background: var(--card);
+      border: 1px solid var(--sand-line);
+      border-radius: 20px;
+      box-shadow: var(--sh-lg);
+      overflow: hidden;
+    }
+    .thanks-body { padding: 3rem; }
+    .confirm-icon { width: 48px; height: 48px; color: var(--accent); margin-bottom: 1rem; }
+    .thanks h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .thanks-lead {
+      margin-top: 0.75rem;
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .thanks-lead strong { color: var(--text); font-weight: 700; }
+
+    .next-title {
+      margin-top: 2rem;
+      font-size: 1.125rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .next-steps {
+      list-style: none;
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .next-steps li {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .next-steps li span:last-child { padding-top: 0.125rem; }
+
+    .thanks-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+    .btn-ghost { background: transparent; color: var(--accent); border-color: var(--accent); }
+    .btn-ghost:hover { background: var(--card-2); transform: translateY(-2px); }
+    .thanks-note { margin-top: 1.5rem; font-size: 0.875rem; color: var(--muted); }
+    .thanks-note a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .thanks-note a:hover, .thanks-note a:focus-visible { color: var(--accent-hov); }
+
+    .thanks-media { position: relative; min-height: 100%; background: var(--bg-alt); }
+    .thanks-media img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+    }
+
+    @media (max-width: 899px) {
+      .thanks-card { grid-template-columns: 1fr; }
+      .thanks-media { order: -1; min-height: 0; aspect-ratio: 16 / 10; }
+      .thanks-media img { object-position: center 40%; }
+    }
+
+    /* ===========================================
+       FOOTER
+    =========================================== */
+    footer {
+      background: var(--dark-2);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 1.8rem 0;
+    }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; }
+    /* Logo art is dark brown on transparent: recolor to a warm off-white on the dark footer */
+    footer .logo img { height: 64px; filter: brightness(0) invert(0.93) sepia(0.22); }
+    footer p { font-size: 0.875rem; color: rgba(255,255,255,0.75); }
+
+    .footer-legal {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      column-gap: 1.5rem;
+      row-gap: 0;
+      margin-top: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .footer-legal a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: 0.25rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-legal a:hover,
+    .footer-legal a:focus-visible { color: var(--accent-lt); }
+
+    /* Business details (required for payment-processor approval) */
+    .footer-biz { font-style: normal; text-align: end; }
+    footer .footer-biz-name { font-size: 0.9375rem; font-weight: 700; color: var(--white); }
+    .footer-contact {
+      list-style: none; margin: 0.25rem 0 0; padding: 0;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 1.5rem;
+    }
+    .footer-contact li {
+      display: inline-flex; align-items: center; min-height: 44px;
+      font-size: 0.875rem; color: rgba(255,255,255,0.75);
+    }
+    .footer-contact a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; transition: color 0.2s ease; }
+    .footer-contact a:hover, .footer-contact a:focus-visible { color: var(--accent-lt); }
+    footer .footer-copy { margin-top: 0.5rem; text-align: center; font-size: 0.8125rem; }
+    @media (max-width: 767px) {
+      .footer-biz { text-align: center; }
+      .footer-contact { justify-content: center; column-gap: 1rem; }
+    }
+
+    /* ===========================================
+       MOBILE
+    =========================================== */
+    @media (max-width: 767px) {
+      .container { padding-inline: 1.25rem; }
+      .thanks { padding-block: 6rem 3rem; }
+      .thanks-body { padding: 1.75rem 1.25rem; }
+      .thanks h1 { font-size: clamp(1.5rem, 7vw, 1.875rem); }
+      .thanks-lead { font-size: 1rem; }
+      .thanks-actions .btn { width: 100%; justify-content: center; }
+      .footer-inner { flex-direction: column; gap: 0.5rem; text-align: center; }
+      .footer-legal { column-gap: 1rem; }
+    }
+    @media (max-width: 479px) {
+      .logo img { height: 36px; }
+      .container { padding-inline: 1rem; }
+    }
+  </style>
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1838399194016494');
+  fbq('track', 'PageView');
+  // This page is reached only after a successful payment, so it fires the purchase.
+  fbq('track', 'Purchase', { value: 329, currency: 'ILS' });
+  </script>
+  <noscript><img height="1" width="1" style="display:none" alt=""
+  src="https://www.facebook.com/tr?id=1838399194016494&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
+</head>
+<body>
+
+<header id="page-header">
+  <div class="container nav-inner">
+    <a href="index.html" class="logo"><img src="images/website_logo.png" alt="KYDO — לוגו האתר" width="300" height="300" /></a>
+    <a href="index.html" class="btn btn-primary btn-sm">חזרה לדף הבית</a>
+  </div>
+</header>
+
+<main>
+  <section class="thanks" aria-labelledby="thanks-title">
+    <div class="container">
+      <div class="thanks-card">
+        <div class="thanks-body">
+          <svg class="confirm-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <h1 id="thanks-title">התשלום התקבל. תודה על ההזמנה!</h1>
+          <p class="thanks-lead">
+            ה-<bdi>FlowBoard</bdi> שלכם בדרך. התשלום, <strong class="nowrap">329 ₪</strong>, עבר בהצלחה
+            וההזמנה נרשמה אצלנו.
+          </p>
+
+          <h2 class="next-title">מה קורה עכשיו</h2>
+          <ol class="next-steps">
+            <li><span class="step-num" aria-hidden="true">1</span><span>קבלה על התשלום נשלחת לאימייל שלכם.</span></li>
+            <li><span class="step-num" aria-hidden="true">2</span><span>ניצור איתכם קשר בטלפון או בוואטסאפ כדי לתאם את מועד המשלוח, או את האיסוף העצמי מתל אביב-יפו.</span></li>
+            <li><span class="step-num" aria-hidden="true">3</span><span>המשלוח עד הבית חינם ומגיע תוך עד 7 ימי עסקים.</span></li>
+          </ol>
+
+          <div class="thanks-actions">
+            <a href="index.html" class="btn btn-primary">חזרה לדף הבית</a>
+            <a href="https://wa.me/972525933432" class="btn btn-ghost">שאלה? כתבו לנו בוואטסאפ</a>
+          </div>
+          <p class="thanks-note">
+            פרטים נוספים ב<a href="shipping.html">מדיניות המשלוחים</a> וב<a href="cancellation.html">מדיניות הביטולים וההחזרות</a>.
+          </p>
+        </div>
+        <div class="thanks-media">
+          <img src="images/hanging-wall.webp" alt="FlowBoard תלוי על הקיר בסלון כפריט עיצוב" width="1170" height="1687" />
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <a href="index.html" class="logo"><img src="images/website_logo.png" alt="KYDO — לוגו האתר" width="300" height="300" /></a>
+      <address class="footer-biz">
+        <p class="footer-biz-name"><bdi>KYDO</bdi> | מופעל על ידי אורי גת (עוסק פטור)</p>
+        <ul class="footer-contact">
+          <li>תל אביב-יפו, ישראל</li>
+          <li><a href="https://wa.me/972525933432"><span>טלפון / וואטסאפ: <bdi dir="ltr">052-5933432</bdi></span></a></li>
+          <li><a href="mailto:buyflowboard@gmail.com">buyflowboard@gmail.com</a></li>
+        </ul>
+      </address>
+    </div>
+    <nav class="footer-legal" aria-label="קישורים משפטיים">
+      <a href="terms.html">תקנון ותנאי שימוש</a>
+      <a href="shipping.html">משלוחים ואספקה</a>
+      <a href="cancellation.html">ביטול עסקה והחזרות</a>
+      <a href="privacy.html">מדיניות פרטיות</a>
+      <a href="accessibility.html">הצהרת נגישות</a>
+    </nav>
+    <p class="footer-copy">© 2026 <bdi>KYDO</bdi>. כל הזכויות שמורות.</p>
+  </div>
+</footer>
+
+</body>
+</html>
