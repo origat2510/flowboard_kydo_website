@@ -22,10 +22,12 @@
 window.KYDO_CONFIG = {
   price: 329,
 
+  // דף תשלום אחד של grow לכל הדגמים (המחיר זהה). אחרי תשלום מוצלח grow צריך
+  // להפנות ל-https://kydo.co.il/thank-you.html
   paymentLinks: {
-    'white-lotus': '',   // לוטוס לבן
-    'great-wave':  '',   // הגל הגדול
-    'pink-lotus':  '',   // לוטוס ורוד
+    'white-lotus': 'https://pay.grow.link/MTA5MDIw~3e7ac7a25a58ee1644b79cc4486bc81e-NDM3NDQ0OA',   // לוטוס לבן
+    'great-wave':  'https://pay.grow.link/MTA5MDIw~3e7ac7a25a58ee1644b79cc4486bc81e-NDM3NDQ0OA',   // הגל הגדול
+    'pink-lotus':  'https://pay.grow.link/MTA5MDIw~3e7ac7a25a58ee1644b79cc4486bc81e-NDM3NDQ0OA',   // לוטוס ורוד
   },
 
   orderEmail: 'buyflowboard@gmail.com',

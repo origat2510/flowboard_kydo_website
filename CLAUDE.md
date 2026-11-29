@@ -46,20 +46,21 @@ _Last updated: 2026-11-29._
 5. Submit "המשך לתשלום מאובטח — 329 ₪" with a lock icon and the PCI-DSS / אשראי / Bit / Apple Pay note. Hebrew validation messages per field; focus jumps to the first error.
 - The section sits on a warm sand ground (`--sand`) with a white form card; the confirmation panel is `#order-confirm`.
 
+**Checkout flow (2026-11-29):** validate → send the order (below) → only if sending succeeded: `InitiateCheckout`, save the order summary to `localStorage['kydo_last_order']` (id, model, delivery, address, name, phone, email, total, savedAt), wait 400 ms so the pixel request leaves, then redirect to the Grow payment link. If sending fails there is no redirect: the confirmation's WhatsApp / email fallback shows instead. `thank-you.html` reads `kydo_last_order` and shows the order summary (personalised heading); entries older than 30 days are deleted.
+
 **Order delivery:** on submit the order is POSTed as JSON to **Web3Forms** (`https://api.web3forms.com/submit`) with `access_key` (from `config/payment.js`), subject `הזמנה חדשה באתר KYDO - מספר <id>`, `from_name: "KYDO Website"`, and Hebrew fields: מספר הזמנה, דגם, שיטת קבלה, כתובת, הערות לשליח, שם, טלפון, אימייל, סה״כ לתשלום, קישור תשלום. Order ids look like `KYDO-YYMMDD-NNNN`. FormSubmit is only a fallback when the key is empty. If sending fails, the confirmation offers the customer one-tap sending via WhatsApp or email so no order is lost.
 
-**Meta Pixel (2026-11-29):** Pixel ID `1838399194016494`. The official base code (with `<noscript>`) sits right before `</head>` in all 6 pages and sends `PageView` on every load; any new page must get the same snippet. Events in `index.html`'s order-form script, all through a guarded `track()` helper so a blocked pixel never breaks ordering: `ViewContent` once per model when it is chosen (card button or radio), `AddToCart` on a product card's "הזמינו עכשיו" (there is no cart), `InitiateCheckout` + `Lead` on a valid order submit (value 329, `ILS`, eventID from the order id). `thank-you.html` fires `Purchase` (`value: 329, currency: 'ILS'`) on every load. It is meant to be the payment processor's success-redirect URL (`https://kydo.co.il/thank-you.html`); a refresh or a direct visit counts as another purchase. `privacy.html` already discloses Meta Pixel.
+**Meta Pixel (2026-11-29):** Pixel ID `1838399194016494`. The official base code (with `<noscript>`) sits right before `</head>` in all 6 pages and sends `PageView` on every load; any new page must get the same snippet. Events in `index.html`'s order-form script, all through a guarded `track()` helper so a blocked pixel never breaks ordering: `ViewContent` once per model when it is chosen (card button or radio), `AddToCart` on a product card's "הזמינו עכשיו" (there is no cart), `Lead` after the order is sent, `InitiateCheckout` (329, `ILS`) only once Web3Forms confirms the order arrived. `thank-you.html` fires `Purchase` (`value: 329, currency: 'ILS'`) **once**: per order id (flag in `localStorage`, eventID `purchase-<id>`), or once per browser session when no order is stored. `privacy.html` already discloses Meta Pixel.
 
 **Payment settings — `config/payment.js`** (the only file to edit for payments):
-- `paymentLinks['white-lotus' | 'great-wave' | 'pink-lotus']`: currently **empty**. Empty → the customer sees an order confirmation and a representative sends a payment link. Filled → the order is sent, then the customer is redirected to that model's payment page.
+- `paymentLinks['white-lotus' | 'great-wave' | 'pink-lotus']`: all three hold the **same Grow link** (`https://pay.grow.link/MTA5MDIw~…NDM3NDQ0OA`), since every model costs 329. Empty → the customer sees an order confirmation and a representative sends a payment link.
 - `web3formsKey` (public by design), `orderEmail`, `whatsappNumber`, `price`.
 
 ## Next Steps
 
 - [ ] Tell grow the 2 missing terms items (age limit, product liability) are live on https://kydo.co.il/terms.html and ask for final approval.
-- [ ] Place one real test order on https://kydo.co.il and confirm it arrives through Web3Forms.
-- [ ] When the payment company (grow / PayPlus) approves, paste the three payment links into `config/payment.js` and push.
-- [ ] When setting up the grow / PayPlus payment pages, set the success-redirect URL to https://kydo.co.il/thank-you.html (and only the success one, never the failure/cancel one).
+- [ ] Place one real test order on https://kydo.co.il: confirm the email arrives through Web3Forms, the Grow page opens, and after paying it lands on the thank-you page with the summary.
+- [ ] In the Grow payment page settings, set the success-redirect URL to https://kydo.co.il/thank-you.html (and only the success one, never the failure/cancel one).
 - [ ] Check in Meta Events Manager (Test Events) that PageView, ViewContent, AddToCart, InitiateCheckout, Lead and Purchase arrive from https://kydo.co.il.
 - [ ] Have the return-shipping wording in `cancellation.html` checked against the law / the payment company's guidelines.
 - [ ] If a marketing opt-in is ever added, it must default to unchecked (see Legal & Compliance §3).

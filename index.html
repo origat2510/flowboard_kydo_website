@@ -2473,20 +2473,35 @@
       const order = collect();
       const link = (cfg.paymentLinks[order.modelId] || '').trim();
       const pixelData = Object.assign(productData(selectedModel()), { num_items: 1 });
-      track('InitiateCheckout', pixelData, `checkout-${order.id}`);
-      // The customer left their details: a lead, not a purchase (payment happens later, off-site).
-      track('Lead', { content_name: pixelData.content_name, value: cfg.price, currency: 'ILS' }, `lead-${order.id}`);
       submitBtn.setAttribute('aria-busy', 'true');
       submitBtn.disabled = true;
       const label = submitBtn.querySelector('.order-submit-label');
       const original = label.innerHTML;
       label.textContent = link ? 'מעבירים לדף התשלום המאובטח…' : 'שולחים את ההזמנה…';
 
+      // 1. Order details go to our inbox first.
       const delivered = await sendOrder(order, link);
-      if (link) {
-        window.location.href = link;
-        return;
+      // The customer left their details: a lead, not a purchase (payment happens off-site).
+      track('Lead', { content_name: pixelData.content_name, value: cfg.price, currency: 'ILS' }, `lead-${order.id}`);
+
+      if (delivered) {
+        // 2. Only once the order reached us: checkout event, keep the summary for thank-you.html, go pay.
+        track('InitiateCheckout', pixelData, `checkout-${order.id}`);
+        try {
+          localStorage.setItem('kydo_last_order', JSON.stringify({
+            id: order.id, model: order.model, modelId: order.modelId, delivery: order.delivery,
+            address: order.address, name: order.name, phone: order.phone, email: order.email,
+            total: order.total, savedAt: Date.now(),
+          }));
+        } catch (err) { /* private mode / storage full: the thank-you page falls back to a generic message */ }
+        if (link) {
+          // A short pause lets the pixel requests leave before the page unloads.
+          setTimeout(() => { window.location.href = link; }, 400);
+          return;
+        }
       }
+      // Sending failed (or no payment link): show the confirmation, whose fallback lets the
+      // customer send the order on WhatsApp / email so nothing is lost.
       submitBtn.removeAttribute('aria-busy');
       submitBtn.disabled = false;
       label.innerHTML = original;

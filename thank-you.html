@@ -156,6 +156,24 @@
     }
     .thanks-lead strong { color: var(--text); font-weight: 700; }
 
+    .order-summary {
+      margin-top: 1.5rem;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 0.5rem 1.25rem;
+    }
+    .order-summary[hidden] { display: none; }
+    .order-summary > div {
+      display: flex; justify-content: space-between; gap: 1rem;
+      padding-block: 0.625rem;
+      font-size: 0.9375rem;
+      border-top: 1px solid var(--border);
+    }
+    .order-summary > div:first-child { border-top: 0; }
+    .order-summary dt { color: var(--muted); flex-shrink: 0; }
+    .order-summary dd { margin: 0; font-weight: 600; color: var(--text); text-align: left; overflow-wrap: anywhere; }
+
     .next-title {
       margin-top: 2rem;
       font-size: 1.125rem;
@@ -207,7 +225,7 @@
     }
 
     @media (max-width: 899px) {
-      .thanks-card { grid-template-columns: 1fr; }
+      .thanks-card { grid-template-columns: minmax(0, 1fr); }
       .thanks-media { order: -1; min-height: 0; aspect-ratio: 16 / 10; }
       .thanks-media img { object-position: center 40%; }
     }
@@ -277,7 +295,7 @@
       .thanks-body { padding: 1.75rem 1.25rem; }
       .thanks h1 { font-size: clamp(1.5rem, 7vw, 1.875rem); }
       .thanks-lead { font-size: 1rem; }
-      .thanks-actions .btn { width: 100%; justify-content: center; }
+      .thanks-actions .btn { width: 100%; justify-content: center; white-space: normal; text-align: center; line-height: 1.3; }
       .footer-inner { flex-direction: column; gap: 0.5rem; text-align: center; }
       .footer-legal { column-gap: 1rem; }
     }
@@ -298,8 +316,6 @@
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1838399194016494');
   fbq('track', 'PageView');
-  // This page is reached only after a successful payment, so it fires the purchase.
-  fbq('track', 'Purchase', { value: 329, currency: 'ILS' });
   </script>
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1838399194016494&ev=PageView&noscript=1"
@@ -326,6 +342,9 @@
             ה-<bdi>FlowBoard</bdi> שלכם בדרך. התשלום, <strong class="nowrap">329 ₪</strong>, עבר בהצלחה
             וההזמנה נרשמה אצלנו.
           </p>
+
+          <h2 class="next-title" id="summary-title" hidden>פרטי ההזמנה</h2>
+          <dl id="order-summary" class="order-summary" aria-labelledby="summary-title" hidden></dl>
 
           <h2 class="next-title">מה קורה עכשיו</h2>
           <ol class="next-steps">
@@ -373,6 +392,60 @@
     <p class="footer-copy">© 2026 <bdi>KYDO</bdi>. כל הזכויות שמורות.</p>
   </div>
 </footer>
+
+<script>
+  (function () {
+    // ── Order summary saved by the order form (index.html) before the redirect to grow ──
+    var order = null;
+    try {
+      order = JSON.parse(localStorage.getItem('kydo_last_order') || 'null');
+      // Keep personal details on the device for 30 days at most.
+      if (order && Date.now() - (order.savedAt || 0) > 30 * 24 * 60 * 60 * 1000) {
+        localStorage.removeItem('kydo_last_order');
+        order = null;
+      }
+    } catch (err) { order = null; }
+
+    if (order && order.id) {
+      var rows = [
+        ['מספר הזמנה', order.id],
+        ['דגם', 'FlowBoard · ' + order.model],
+        ['שיטת קבלה', order.delivery],
+        ['כתובת', order.address],
+        ['שם', order.name],
+        ['טלפון', order.phone],
+        ['אימייל', order.email],
+        ['סה״כ שולם', order.total],
+      ].filter(function (r) { return r[1]; });
+      var dl = document.getElementById('order-summary');
+      rows.forEach(function (r) {
+        var row = document.createElement('div');
+        var dt = document.createElement('dt'); dt.textContent = r[0];
+        var dd = document.createElement('dd'); dd.textContent = r[1];
+        if (r[0] === 'טלפון' || r[0] === 'אימייל' || r[0] === 'מספר הזמנה') dd.dir = 'ltr';
+        if (r[0] === 'מספר הזמנה') dd.style.whiteSpace = 'nowrap';
+        row.append(dt, dd);
+        dl.append(row);
+      });
+      dl.hidden = false;
+      document.getElementById('summary-title').hidden = false;
+      var first = (order.name || '').split(/\s+/)[0];
+      if (first) document.getElementById('thanks-title').textContent = 'תודה ' + first + '! התשלום התקבל';
+    }
+
+    // ── Meta Pixel Purchase: once per order (or once per visit when no order is stored) ──
+    var key = 'kydo_purchase_tracked_' + (order && order.id ? order.id : 'session');
+    var store = null, already = false;
+    try {
+      store = order && order.id ? window.localStorage : window.sessionStorage;
+      already = store.getItem(key) === '1';
+    } catch (err) { store = null; }
+    if (!already && typeof window.fbq === 'function') {
+      window.fbq('track', 'Purchase', { value: 329, currency: 'ILS' }, order && order.id ? { eventID: 'purchase-' + order.id } : undefined);
+      try { if (store) store.setItem(key, '1'); } catch (err) {}
+    }
+  })();
+</script>
 
 </body>
 </html>
