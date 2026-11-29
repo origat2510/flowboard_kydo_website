@@ -18,7 +18,7 @@ In practice: after any meaningful code or configuration change, update "Project 
 
 ## Project Status
 
-_Last updated: 2026-11-24._
+_Last updated: 2026-11-29._
 
 **Live site:** https://kydo.co.il, served by GitHub Pages from the root of `main` (repo `origat2510/flowboard_kydo_website`). `CNAME` at the repo root holds `kydo.co.il`; there is no build step and no `public/` folder. Never delete `CNAME`.
 
@@ -48,6 +48,8 @@ _Last updated: 2026-11-24._
 
 **Order delivery:** on submit the order is POSTed as JSON to **Web3Forms** (`https://api.web3forms.com/submit`) with `access_key` (from `config/payment.js`), subject `הזמנה חדשה באתר KYDO - מספר <id>`, `from_name: "KYDO Website"`, and Hebrew fields: מספר הזמנה, דגם, שיטת קבלה, כתובת, הערות לשליח, שם, טלפון, אימייל, סה״כ לתשלום, קישור תשלום. Order ids look like `KYDO-YYMMDD-NNNN`. FormSubmit is only a fallback when the key is empty. If sending fails, the confirmation offers the customer one-tap sending via WhatsApp or email so no order is lost.
 
+**Meta Pixel (2026-11-29):** Pixel ID `1838399194016494`. The official base code (with `<noscript>`) sits right before `</head>` in all 6 pages and sends `PageView` on every load; any new page must get the same snippet. Events in `index.html`'s order-form script, all through a guarded `track()` helper so a blocked pixel never breaks ordering: `ViewContent` once per model when it is chosen (card button or radio), `AddToCart` on a product card's "הזמינו עכשיו" (there is no cart), `InitiateCheckout` + `Lead` on a valid order submit (value 329, `ILS`, eventID from the order id). There is **no `Purchase` yet**: payment happens off-site and no thank-you page exists. `privacy.html` already discloses Meta Pixel.
+
 **Payment settings — `config/payment.js`** (the only file to edit for payments):
 - `paymentLinks['white-lotus' | 'great-wave' | 'pink-lotus']`: currently **empty**. Empty → the customer sees an order confirmation and a representative sends a payment link. Filled → the order is sent, then the customer is redirected to that model's payment page.
 - `web3formsKey` (public by design), `orderEmail`, `whatsappNumber`, `price`.
@@ -57,6 +59,8 @@ _Last updated: 2026-11-24._
 - [ ] Tell grow the 2 missing terms items (age limit, product liability) are live on https://kydo.co.il/terms.html and ask for final approval.
 - [ ] Place one real test order on https://kydo.co.il and confirm it arrives through Web3Forms.
 - [ ] When the payment company (grow / PayPlus) approves, paste the three payment links into `config/payment.js` and push.
+- [ ] Once payment links exist, add a thank-you page the processor redirects to after a successful payment and fire `Purchase` (value 329, `ILS`) there.
+- [ ] Check in Meta Events Manager (Test Events) that PageView, ViewContent, AddToCart, InitiateCheckout and Lead arrive from https://kydo.co.il.
 - [ ] Have the return-shipping wording in `cancellation.html` checked against the law / the payment company's guidelines.
 - [ ] If a marketing opt-in is ever added, it must default to unchecked (see Legal & Compliance §3).
 

@@ -1456,6 +1456,23 @@
       .kpi-item { gap: 0.2rem; }
     }
   </style>
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1838399194016494');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none" alt=""
+  src="https://www.facebook.com/tr?id=1838399194016494&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
 </head>
 <body>
 <div class="page-wrap">
@@ -2234,6 +2251,28 @@
     const confirmBox = document.getElementById('order-confirm');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // ── Meta Pixel events (never let tracking break the order flow) ──
+    function track(event, data, eventID) {
+      try {
+        if (typeof window.fbq === 'function') window.fbq('track', event, data, eventID ? { eventID } : undefined);
+      } catch (err) { /* ignore */ }
+    }
+    function productData(radio) {
+      return {
+        content_ids: [radio.value],
+        content_name: `FlowBoard · ${radio.dataset.name}`,
+        content_type: 'product',
+        value: cfg.price,
+        currency: 'ILS',
+      };
+    }
+    const viewed = new Set();
+    function trackView(radio) {
+      if (!radio || viewed.has(radio.value)) return;
+      viewed.add(radio.value);
+      track('ViewContent', productData(radio));
+    }
+
     // ── Selection → summary ──
     function selectedModel() { return form.querySelector('input[name="model"]:checked'); }
     function isPickup() { return form.querySelector('input[name="delivery"]:checked').value === 'pickup'; }
@@ -2253,7 +2292,10 @@
       refreshSummary();
     }
 
-    form.querySelectorAll('input[name="model"]').forEach(r => r.addEventListener('change', refreshSummary));
+    form.querySelectorAll('input[name="model"]').forEach(r => r.addEventListener('change', () => {
+      refreshSummary();
+      trackView(r);
+    }));
     form.querySelectorAll('input[name="delivery"]').forEach(r => r.addEventListener('change', refreshDelivery));
 
     // "הזמינו עכשיו" on a product card → preselect that model and jump to the form
@@ -2261,7 +2303,12 @@
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         const radio = form.querySelector(`input[name="model"][value="${btn.dataset.model}"]`);
-        if (radio) { radio.checked = true; refreshSummary(); }
+        if (radio) {
+          radio.checked = true;
+          refreshSummary();
+          trackView(radio);
+          track('AddToCart', productData(radio));
+        }
         form.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
         if (radio) radio.focus({ preventScroll: true });
       });
@@ -2425,6 +2472,10 @@
 
       const order = collect();
       const link = (cfg.paymentLinks[order.modelId] || '').trim();
+      const pixelData = Object.assign(productData(selectedModel()), { num_items: 1 });
+      track('InitiateCheckout', pixelData, `checkout-${order.id}`);
+      // The customer left their details: a lead, not a purchase (payment happens later, off-site).
+      track('Lead', { content_name: pixelData.content_name, value: cfg.price, currency: 'ILS' }, `lead-${order.id}`);
       submitBtn.setAttribute('aria-busy', 'true');
       submitBtn.disabled = true;
       const label = submitBtn.querySelector('.order-submit-label');
