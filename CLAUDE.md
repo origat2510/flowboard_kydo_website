@@ -60,7 +60,7 @@ _Last updated: 2026-12-03._
 
 ## Next Steps
 
-- [ ] Verify kydo.co.il in Google Search Console, submit https://kydo.co.il/sitemap.xml and request indexing of the home page.
+- [ ] Click Verify for kydo.co.il in Google Search Console (the file `googled49df8f7ca5cff85.html` is at the repo root; never delete or edit it), submit https://kydo.co.il/sitemap.xml and request indexing of the home page.
 - [ ] Tell grow the 2 missing terms items (age limit, product liability) are live on https://kydo.co.il/terms.html and ask for final approval.
 - [ ] Place one real test order on https://kydo.co.il: confirm the email arrives through Web3Forms, the Grow page opens, and after paying it lands on the thank-you page with the summary.
 - [ ] In the Grow payment page settings, set the success-redirect URL to https://kydo.co.il/thank-you.html (and only the success one, never the failure/cancel one).
