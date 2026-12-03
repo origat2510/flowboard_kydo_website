@@ -18,7 +18,7 @@ In practice: after any meaningful code or configuration change, update "Project 
 
 ## Project Status
 
-_Last updated: 2026-11-29._
+_Last updated: 2026-12-03._
 
 **Live site:** https://kydo.co.il, served by GitHub Pages from the root of `main` (repo `origat2510/flowboard_kydo_website`). `CNAME` at the repo root holds `kydo.co.il`; there is no build step and no `public/` folder. Never delete `CNAME`.
 
@@ -52,12 +52,15 @@ _Last updated: 2026-11-29._
 
 **Meta Pixel (2026-11-29):** Pixel ID `1838399194016494`. The official base code (with `<noscript>`) sits right before `</head>` in all 6 pages and sends `PageView` on every load; any new page must get the same snippet. Events in `index.html`'s order-form script, all through a guarded `track()` helper so a blocked pixel never breaks ordering: `ViewContent` once per model when it is chosen (card button or radio), `AddToCart` on a product card's "הזמינו עכשיו" (there is no cart), `Lead` after the order is sent, `InitiateCheckout` (329, `ILS`) only once Web3Forms confirms the order arrived. `thank-you.html` fires `Purchase` (`value: 329, currency: 'ILS'`) **once**: per order id (flag in `localStorage`, eventID `purchase-<id>`), or once per browser session when no order is stored. `privacy.html` already discloses Meta Pixel.
 
+**SEO (2026-12-03):** `robots.txt` (allow all, points to the sitemap) and `sitemap.xml` (the 6 public pages) sit at the repo root. `thank-you.html` stays `noindex` and out of the sitemap; do not block it in `robots.txt`, or Google cannot see its `noindex`. Add any new public page to `sitemap.xml` and update `lastmod` when a page changes. The home page title, description and Open Graph / Twitter tags describe the product plainly ("באלאנס בורד מעץ").
+
 **Payment settings — `config/payment.js`** (the only file to edit for payments):
 - `paymentLinks['white-lotus' | 'great-wave' | 'pink-lotus']`: all three hold the **same Grow link** (`https://pay.grow.link/MTA5MDIw~…NDM3NDQ0OA`), since every model costs 329. Empty → the customer sees an order confirmation and a representative sends a payment link.
 - `web3formsKey` (public by design), `orderEmail`, `whatsappNumber`, `price`.
 
 ## Next Steps
 
+- [ ] Verify kydo.co.il in Google Search Console, submit https://kydo.co.il/sitemap.xml and request indexing of the home page.
 - [ ] Tell grow the 2 missing terms items (age limit, product liability) are live on https://kydo.co.il/terms.html and ask for final approval.
 - [ ] Place one real test order on https://kydo.co.il: confirm the email arrives through Web3Forms, the Grow page opens, and after paying it lands on the thank-you page with the summary.
 - [ ] In the Grow payment page settings, set the success-redirect URL to https://kydo.co.il/thank-you.html (and only the success one, never the failure/cancel one).
