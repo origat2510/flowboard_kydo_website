@@ -299,12 +299,12 @@
 <main>
   <div class="container legal-content">
     <h1>תקנון ותנאי שימוש</h1>
-    <p class="updated-date">עודכן לאחרונה: 24 בנובמבר 2026</p>
+    <p class="updated-date">עודכן לאחרונה: 6 בדצמבר 2026</p>
 
     <h2>כללי</h2>
     <p>
-      אתר זה (״האתר״) מופעל על ידי אורי גת, עוסק פטור, תחת המותג KYDO (״העסק״, ״החברה״, ״אנו״),
-        תל אביב-יפו, ישראל, ומשמש לשיווק ולמכירת מוצר ה-FlowBoard. גלישה ו/או ביצוע רכישה באתר מהווים הסכמה לתנאי תקנון זה במלואם.
+      אתר זה (״האתר״) מופעל על ידי אורי גת, עוסק פטור מס׳ 318722477, תחת המותג KYDO (״העסק״, ״החברה״, ״אנו״),
+        רמברנדט 9, תל אביב-יפו, ישראל, ומשמש לשיווק ולמכירת מוצר ה-FlowBoard. גלישה ו/או ביצוע רכישה באתר מהווים הסכמה לתנאי תקנון זה במלואם.
     </p>
 
     <h2 id="age-limit">הגבלת גיל</h2>
@@ -400,7 +400,7 @@
     <h2>יצירת קשר</h2>
       <p>לכל שאלה בנוגע לתקנון או להזמנה ניתן לפנות אלינו:</p>
       <ul>
-        <li><strong>העסק:</strong> KYDO, מופעל על ידי אורי גת (עוסק פטור), תל אביב-יפו, ישראל</li>
+        <li><strong>העסק:</strong> KYDO, מופעל על ידי אורי גת (עוסק פטור מס׳ 318722477), רמברנדט 9, תל אביב-יפו, ישראל</li>
         <li><strong>טלפון / וואטסאפ:</strong> <span dir="ltr">052-5933432</span></li>
         <li><strong>דוא״ל:</strong> <a href="mailto:buyflowboard@gmail.com">buyflowboard@gmail.com</a></li>
       </ul>
@@ -414,7 +414,7 @@
       <address class="footer-biz">
         <p class="footer-biz-name"><bdi>KYDO</bdi> | מופעל על ידי אורי גת (עוסק פטור)</p>
         <ul class="footer-contact">
-          <li>תל אביב-יפו, ישראל</li>
+          <li>רמברנדט 9, תל אביב-יפו</li>
           <li><a href="https://wa.me/972525933432"><span>טלפון / וואטסאפ: <bdi dir="ltr">052-5933432</bdi></span></a></li>
           <li><a href="mailto:buyflowboard@gmail.com">buyflowboard@gmail.com</a></li>
         </ul>
@@ -427,9 +427,50 @@
       <a href="privacy.html">מדיניות פרטיות</a>
       <a href="accessibility.html">הצהרת נגישות</a>
     </nav>
-    <p class="footer-copy">© 2026 <bdi>KYDO</bdi>. כל הזכויות שמורות.</p>
+    <p class="footer-copy">© 2026 <bdi>KYDO</bdi>. כל הזכויות שמורות. · עוסק פטור 318722477</p>
   </div>
 </footer>
+
+<!-- Cookie notice: information only, never blocks or delays any script -->
+<style>
+  .cookie-note {
+    position: fixed; z-index: 150;
+    inset-inline: 16px; bottom: 16px;
+    max-width: 520px; margin-inline: auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 4px 16px 4px 4px;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+    box-shadow: var(--sh);
+    font-family: 'Heebo', sans-serif; font-size: 0.875rem; line-height: 1.4; color: var(--muted);
+  }
+  .cookie-note[hidden] { display: none; }
+  .cookie-note p { margin: 0; }
+  .cookie-note a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .cookie-note button {
+    flex-shrink: 0; min-width: 44px; min-height: 44px; padding: 0 12px;
+    background: none; border: 0; border-radius: 8px; cursor: pointer;
+    font: inherit; font-weight: 600; color: var(--accent);
+    transition: background-color 0.2s ease;
+  }
+  .cookie-note button:hover { background: rgba(14,71,161,0.08); }
+  @media (max-width: 479px) { .cookie-note-more { display: none; } }
+</style>
+<div class="cookie-note" id="cookie-note" role="region" aria-label="הודעה על עוגיות" hidden>
+  <p>האתר משתמש בעוגיות<span class="cookie-note-more"> ובכלי ניתוח ופרסום</span>. <a href="privacy.html">מדיניות הפרטיות</a></p>
+  <button type="button">הבנתי</button>
+</div>
+<script>
+  (function () {
+    var note = document.getElementById('cookie-note');
+    var KEY = 'kydo_cookie_notice';
+    try { if (localStorage.getItem(KEY) === '1') return; } catch (err) {}
+    note.hidden = false;
+    note.querySelector('button').addEventListener('click', function () {
+      note.hidden = true;
+      try { localStorage.setItem(KEY, '1'); } catch (err) {}
+    });
+  })();
+</script>
 
 </body>
 </html>

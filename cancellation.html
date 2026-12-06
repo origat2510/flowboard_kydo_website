@@ -204,6 +204,11 @@
     }
     .legal-form textarea { min-height: 100px; resize: vertical; }
     .legal-form button[type="submit"] { align-self: flex-start; margin-top: 0.5rem; }
+    .legal-form[hidden] { display: none; }
+    .legal-form button[disabled] { opacity: 0.7; cursor: progress; }
+    .form-status { max-width: 480px; margin-top: 1rem; font-size: 0.95rem; line-height: 1.6; color: var(--text); }
+    .form-status:focus { outline: none; }
+    .form-status a { color: var(--accent); font-weight: 600; }
     .legal-form .form-note {
       font-size: 0.82rem;
       color: var(--muted);
@@ -334,7 +339,7 @@
 <main>
   <div class="container legal-content">
     <h1>מדיניות ביטול עסקה והחזרות</h1>
-    <p class="updated-date">עודכן לאחרונה: 23 בנובמבר 2026</p>
+    <p class="updated-date">עודכן לאחרונה: 6 בדצמבר 2026</p>
 
     <h2>זכות ביטול עסקה</h2>
     <p>
@@ -361,7 +366,7 @@
       <strong>לא ייגבו דמי ביטול כלל</strong>, והחברה תשיב ללקוח את מלוא התמורה ששולמה.
     </p>
     <p>
-      החזר כספי יבוצע באותו אמצעי תשלום בו בוצעה ההזמנה, בתוך 14 ימי עסקים ממועד קבלת הודעת
+      החזר כספי יבוצע באותו אמצעי תשלום בו בוצעה ההזמנה, בתוך 14 ימים ממועד קבלת הודעת
       הביטול.
     </p>
 
@@ -385,10 +390,9 @@
       </ul>
 
     <h2>טופס ביטול עסקה מקוון</h2>
-    <form id="cancel-form" class="legal-form" novalidate>
+    <form id="cancel-form" class="legal-form" novalidate data-clarity-mask="true">
       <p class="form-note">
-        מילוי הטופס ולחיצה על ״שליחת הודעת ביטול״ יפתחו הודעת דוא״ל מוכנה מראש לכתובת
-        buyflowboard@gmail.com דרך תוכנת הדוא״ל שמוגדרת במכשירכם — יש לוודא את שליחתה בפועל.
+        מילוי הטופס ולחיצה על ״שליחת הודעת ביטול״ ישלחו אלינו את הודעת הביטול ישירות מהאתר.
       </p>
       <label>
         שם מלא
@@ -412,6 +416,7 @@
       </label>
       <button type="submit" class="btn btn-primary">שליחת הודעת ביטול</button>
     </form>
+    <p id="cancel-status" class="form-status" role="status" tabindex="-1" data-clarity-mask="true" hidden></p>
   </div>
 </main>
 
@@ -422,7 +427,7 @@
       <address class="footer-biz">
         <p class="footer-biz-name"><bdi>KYDO</bdi> | מופעל על ידי אורי גת (עוסק פטור)</p>
         <ul class="footer-contact">
-          <li>תל אביב-יפו, ישראל</li>
+          <li>רמברנדט 9, תל אביב-יפו</li>
           <li><a href="https://wa.me/972525933432"><span>טלפון / וואטסאפ: <bdi dir="ltr">052-5933432</bdi></span></a></li>
           <li><a href="mailto:buyflowboard@gmail.com">buyflowboard@gmail.com</a></li>
         </ul>
@@ -435,32 +440,139 @@
       <a href="privacy.html">מדיניות פרטיות</a>
       <a href="accessibility.html">הצהרת נגישות</a>
     </nav>
-    <p class="footer-copy">© 2026 <bdi>KYDO</bdi>. כל הזכויות שמורות.</p>
+    <p class="footer-copy">© 2026 <bdi>KYDO</bdi>. כל הזכויות שמורות. · עוסק פטור 318722477</p>
   </div>
 </footer>
 
+<script src="config/payment.js"></script>
 <script>
-  document.getElementById('cancel-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    const fd = new FormData(this);
-    const name   = (fd.get('full_name') || '').trim();
-    const phone  = (fd.get('phone') || '').trim();
-    const email  = (fd.get('email') || '').trim();
-    const order  = (fd.get('order_ref') || '').trim();
-    const reason = (fd.get('reason') || '').trim() || 'לא צוינה';
+  (function () {
+    var cfg = window.KYDO_CONFIG || {};
+    var form = document.getElementById('cancel-form');
+    var status = document.getElementById('cancel-status');
+    var button = form.querySelector('button[type="submit"]');
 
-    const subject = `בקשת ביטול עסקה — ${name}`;
-    const body =
-      'שם מלא: ' + name + '\n' +
-      'טלפון: ' + phone + '\n' +
-      'דוא״ל: ' + email + '\n' +
-      'מספר הזמנה / תאריך רכישה: ' + order + '\n' +
-      'סיבת ביטול: ' + reason;
+    function showStatus(nodes) {
+      status.replaceChildren.apply(status, nodes);
+      status.hidden = false;
+      status.focus();
+    }
 
-    window.location.href =
-      'mailto:buyflowboard@gmail.com?subject=' + encodeURIComponent(subject) +
-      '&body=' + encodeURIComponent(body);
-  });
+    async function send(fields, subject, replyto) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 10000);
+      try {
+        var url, payload;
+        if (cfg.web3formsKey) {
+          url = 'https://api.web3forms.com/submit';
+          payload = Object.assign({ access_key: cfg.web3formsKey, subject: subject, from_name: 'KYDO Website', replyto: replyto }, fields);
+        } else {
+          url = 'https://formsubmit.co/ajax/' + encodeURIComponent(cfg.orderEmail || 'buyflowboard@gmail.com');
+          payload = Object.assign({ _subject: subject, _template: 'table', _captcha: 'false', _replyto: replyto }, fields);
+        }
+        var res = await fetch(url, {
+          method: 'POST', signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        var data = await res.json().catch(function () { return {}; });
+        return res.ok && String(data.success) === 'true';
+      } catch (err) {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+
+      var fd = new FormData(form);
+      var name   = (fd.get('full_name') || '').trim();
+      var phone  = (fd.get('phone') || '').trim();
+      var email  = (fd.get('email') || '').trim();
+      var order  = (fd.get('order_ref') || '').trim();
+      var reason = (fd.get('reason') || '').trim() || 'לא צוינה';
+
+      var fields = {
+        'שם מלא': name,
+        'טלפון': phone,
+        'דוא״ל': email,
+        'מספר הזמנה / תאריך רכישה': order,
+        'סיבת ביטול': reason,
+        'נשלח בתאריך': new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' }),
+      };
+      var subject = 'הודעת ביטול עסקה באתר KYDO - ' + name;
+
+      var label = button.textContent;
+      button.disabled = true;
+      button.textContent = 'שולחים…';
+      var ok = await send(fields, subject, email);
+
+      if (ok) {
+        form.hidden = true;
+        showStatus([document.createTextNode(
+          'הודעת הביטול נשלחה אלינו בהצלחה. ניצור איתכם קשר לאישור הביטול ולתיאום החזרת המוצר.'
+        )]);
+        return;
+      }
+
+      button.disabled = false;
+      button.textContent = label;
+      var body = Object.keys(fields).map(function (k) { return k + ': ' + fields[k]; }).join('\n');
+      var mail = document.createElement('a');
+      mail.href = 'mailto:' + (cfg.orderEmail || 'buyflowboard@gmail.com') +
+        '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      mail.textContent = 'שליחת הודעת הביטול בדוא״ל';
+      showStatus([
+        document.createTextNode('השליחה מהאתר לא הצליחה. אפשר לשלוח את אותה הודעה בדוא״ל: '),
+        mail,
+        document.createTextNode(', או לפנות אלינו בוואטסאפ 052-5933432.'),
+      ]);
+    });
+  })();
+</script>
+
+<!-- Cookie notice: information only, never blocks or delays any script -->
+<style>
+  .cookie-note {
+    position: fixed; z-index: 150;
+    inset-inline: 16px; bottom: 16px;
+    max-width: 520px; margin-inline: auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 4px 16px 4px 4px;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+    box-shadow: var(--sh);
+    font-family: 'Heebo', sans-serif; font-size: 0.875rem; line-height: 1.4; color: var(--muted);
+  }
+  .cookie-note[hidden] { display: none; }
+  .cookie-note p { margin: 0; }
+  .cookie-note a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .cookie-note button {
+    flex-shrink: 0; min-width: 44px; min-height: 44px; padding: 0 12px;
+    background: none; border: 0; border-radius: 8px; cursor: pointer;
+    font: inherit; font-weight: 600; color: var(--accent);
+    transition: background-color 0.2s ease;
+  }
+  .cookie-note button:hover { background: rgba(14,71,161,0.08); }
+  @media (max-width: 479px) { .cookie-note-more { display: none; } }
+</style>
+<div class="cookie-note" id="cookie-note" role="region" aria-label="הודעה על עוגיות" hidden>
+  <p>האתר משתמש בעוגיות<span class="cookie-note-more"> ובכלי ניתוח ופרסום</span>. <a href="privacy.html">מדיניות הפרטיות</a></p>
+  <button type="button">הבנתי</button>
+</div>
+<script>
+  (function () {
+    var note = document.getElementById('cookie-note');
+    var KEY = 'kydo_cookie_notice';
+    try { if (localStorage.getItem(KEY) === '1') return; } catch (err) {}
+    note.hidden = false;
+    note.querySelector('button').addEventListener('click', function () {
+      note.hidden = true;
+      try { localStorage.setItem(KEY, '1'); } catch (err) {}
+    });
+  })();
 </script>
 
 </body>

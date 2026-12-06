@@ -18,13 +18,14 @@ In practice: after any meaningful code or configuration change, update "Project 
 
 ## Project Status
 
-_Last updated: 2026-12-06._
+_Last updated: 2026-12-06 (privacy & legal pass)._
 
 **Live site:** https://kydo.co.il, served by GitHub Pages from the root of `main` (repo `origat2510/flowboard_kydo_website`). `CNAME` at the repo root holds `kydo.co.il`; there is no build step and no `public/` folder. Never delete `CNAME`.
 
 **Business details** (shown in the footer of every page and in the legal pages):
 - KYDO | מופעל על ידי אורי גת (עוסק פטור), so no VAT is charged and ₪329 is the final price
-- תל אביב-יפו, ישראל
+- עוסק פטור number **318722477**: in `terms.html` ("כללי" and "יצירת קשר") and at the end of every footer's `.footer-copy` line ("· עוסק פטור 318722477")
+- Address: **רמברנדט 9, תל אביב-יפו** (footer contact line on every page, and `terms.html`)
 - Phone / WhatsApp: 052-5933432
 - Email: buyflowboard@gmail.com
 
@@ -42,7 +43,7 @@ _Last updated: 2026-12-06._
 1. Model choice: radio cards (`name="model"`, values `white-lotus` / `great-wave` / `pink-lotus`); the side summary updates live. Each product card's "הזמינו עכשיו" button (`data-model`) preselects its model and scrolls to the form.
 2. Delivery: `shipping` shows city + street-and-number (required) and flat/floor + courier notes (optional); `pickup` hides and disables the address fields.
 3. Customer: full name (first + last), Israeli mobile (05XXXXXXXX, +972 accepted), email.
-4. Required consent checkbox linking to the terms, cancellation and shipping policies (open in a new tab).
+4. Required consent checkbox linking to the terms, cancellation, shipping and privacy policies (open in a new tab).
 5. Submit "המשך לתשלום מאובטח — 329 ₪" with a lock icon and the PCI-DSS / אשראי / Bit / Apple Pay note. Hebrew validation messages per field; focus jumps to the first error.
 - The section sits on a warm sand ground (`--sand`) with a white form card; the confirmation panel is `#order-confirm`.
 
@@ -56,6 +57,11 @@ _Last updated: 2026-12-06._
 
 **Google Analytics 4 (2026-12-06):** Measurement ID `G-2CES3FW59G`. The standard async gtag.js snippet sits right after the Clarity snippet in all 7 pages; any new page gets it too. `thank-you.html` sends GA4 `purchase` next to Meta's `Purchase`: `transaction_id` = the order id (or `KYDO-NOID-<timestamp>` when no order is stored), `value: 329`, `currency: 'ILS'`, `shipping: 0`, `tax: 0`, one `items` entry (`item_id` `flowboard-<model value>`, `item_name` FlowBoard, `item_brand` KYDO, `item_variant` the Hebrew model name, price 329, quantity 1). It has its own once-only flag (`kydo_ga4_purchase_<id>` in `localStorage`, or `..._session` in `sessionStorage`), separate from the pixel's, so a refresh never sends it again and a blocked pixel never stops it. `privacy.html` already names Google Analytics.
 
+**Privacy & legal pass (2026-12-06):** after a privacy-law / spam-law review:
+- `privacy.html` now also states: data is not legally required but needed for the order (section 11 notice); the order summary kept in the browser's `localStorage` for 30 days; Grow named as the payment provider; cancellation-form messages go through the same form service; some providers (Google, Meta, Microsoft, Web3Forms) store data outside Israel; retention (as long as needed for the order, warranty and record-keeping law); no advertising without explicit consent and the right to refuse marketing use; Clarity recordings are "ללא פרטים מזהים" (not "anonymous").
+- **Cookie notice:** a one-line, information-only notice (`#cookie-note`, `.cookie-note`: white card, fixed at the bottom, 16px gutters, max 520px, "הבנתי" text button) before `</body>` on the 6 public pages (not `thank-you.html`). Mobile (<480px) shows only "האתר משתמש בעוגיות. מדיניות הפרטיות" so it stays one line. Dismissal is stored in `localStorage['kydo_cookie_notice']`. It never blocks or delays any script; Israeli law does not require opt-in consent, so no consent gating.
+- **Cancellation form** (`cancellation.html`, `#cancel-form`) now POSTs to Web3Forms with the same key from `config/payment.js` (FormSubmit when the key is empty), subject `הודעת ביטול עסקה באתר KYDO - <name>`, Hebrew fields plus a sent-at timestamp. Success hides the form and shows `#cancel-status`; failure keeps the form and offers a prefilled `mailto` plus WhatsApp. Form and status carry `data-clarity-mask`. Refunds are "בתוך 14 ימים" (not business days).
+
 **SEO (2026-12-03):** `robots.txt` (allow all, points to the sitemap) and `sitemap.xml` (the 6 public pages) sit at the repo root. `thank-you.html` stays `noindex` and out of the sitemap; do not block it in `robots.txt`, or Google cannot see its `noindex`. Add any new public page to `sitemap.xml` and update `lastmod` when a page changes. Home page (2026-12-06): title, og:title and twitter:title are "KYDO | FlowBoard - באלאנס בורד מעץ שכיף להשאיר בסלון"; description, og:description and twitter:description are "FlowBoard של KYDO: באלאנס בורד ולוח שיווי משקל מעץ לחיזוק הליבה והיציבה, שהופך לפריט אמנות על הקיר בסיום האימון. משלוח חינם לכל הארץ." No em dashes (—) in any page's meta tags or image alts. Share image: `images/og-share.jpg` (1200×630 JPG crop of `hero-bg.png`, ~256KB) for `og:image` and `twitter:image`. JSON-LD in `index.html`'s `<head>`: an `@graph` with `Organization` (logo `images/favicon.png`, phone, email, Tel Aviv-Yafo) and `Product` ("FlowBoard - באלאנס בורד מעץ", 329 ILS, InStock, free shipping in IL, delivery 0–2 handling + 1–5 transit days ≈ the 7 business days promised). Keep its price and shipping in step with the page. Content images' alts describe the scene and include "באלאנס בורד מעץ FlowBoard"; the order-form radio thumbnails keep `alt=""` on purpose (the label text names the model).
 
 **Favicon (2026-12-06):** `images/favicon.png` (512×512, the KYDO mountain-and-wave mark, black on a transparent background since 2026-12-06) is linked from all 7 pages right after the canonical link: `<link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png">` and `<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">`. `images/apple-touch-icon.png` is a 180×180 copy of the mark on solid white (iOS turns transparency black, which would hide the black mark); regenerate it whenever `favicon.png` changes. Relative paths, like every other image; any new page gets the same two lines.
@@ -68,6 +74,8 @@ _Last updated: 2026-12-06._
 
 - [ ] After deploy, run https://kydo.co.il through Google's Rich Results Test (Product) and the Facebook Sharing Debugger (to refresh the WhatsApp/Facebook preview to `og-share.jpg`).
 - [ ] In GA4, mark `purchase` as a key event (conversion) and check in DebugView / Realtime that page views and the test order's purchase arrive.
+- [ ] In Meta Events Manager, check whether Automatic Advanced Matching is on (if so, keep it disclosed or turn it off); in Clarity settings, keep Masking on Balanced or Strict.
+- [ ] During the test order, check that the thank-you page URL Grow redirects to carries no personal details in its query string (GA4 and Clarity record page URLs).
 - [ ] Click Verify for kydo.co.il in Google Search Console (the file `googled49df8f7ca5cff85.html` is at the repo root; never delete or edit it), submit https://kydo.co.il/sitemap.xml and request indexing of the home page.
 - [ ] Tell grow the 2 missing terms items (age limit, product liability) are live on https://kydo.co.il/terms.html and ask for final approval.
 - [ ] Place one real test order on https://kydo.co.il: confirm the email arrives through Web3Forms, the Grow page opens, and after paying it lands on the thank-you page with the summary.
@@ -270,4 +278,4 @@ Baseline obligations under Israeli consumer-protection and e-commerce law (חו�
 - **Marketing opt-in checkboxes:** any checkbox for newsletter/SMS/marketing consent must default to **unchecked**. Never pre-check a marketing opt-in on behalf of the user — under חוק הספאם, consent must be an affirmative, un-coerced action.
 - **Currency display:** all prices are shown in New Israeli Shekels using the `₪` symbol (not `ILS`, not `NIS`, not a bare number) — consistent with how pricing already appears across `index.html` (e.g. `₪390`).
 
-**Status:** every page's footer links to the terms, shipping, cancellation/returns, privacy and accessibility pages and shows the business details. The site has no marketing opt-in checkbox; if one is added it must default to unchecked.
+**Status:** every page's footer links to the terms, shipping, cancellation/returns, privacy and accessibility pages and shows the business details, including the עוסק פטור number and street address. The site has no marketing opt-in checkbox; if one is added it must default to unchecked.
