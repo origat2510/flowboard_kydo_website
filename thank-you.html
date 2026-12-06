@@ -332,6 +332,16 @@
     })(window, document, "clarity", "script", "zovlkpifjt");
   </script>
   <!-- End Microsoft Clarity -->
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2CES3FW59G"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-2CES3FW59G');
+  </script>
+  <!-- End Google tag -->
 </head>
 <body>
 
@@ -454,6 +464,36 @@
     if (!already && typeof window.fbq === 'function') {
       window.fbq('track', 'Purchase', { value: 329, currency: 'ILS' }, order && order.id ? { eventID: 'purchase-' + order.id } : undefined);
       try { if (store) store.setItem(key, '1'); } catch (err) {}
+    }
+
+    // ── GA4 purchase: once per order (or once per visit when no order is stored) ──
+    // Its own flag, so a blocked Meta Pixel never stops GA4 and vice versa.
+    var gaKey = 'kydo_ga4_purchase_' + (order && order.id ? order.id : 'session');
+    var gaStore = null, gaDone = false;
+    try {
+      gaStore = order && order.id ? window.localStorage : window.sessionStorage;
+      gaDone = gaStore.getItem(gaKey) !== null;
+    } catch (err) { gaStore = null; }
+    if (!gaDone && typeof window.gtag === 'function') {
+      var variants = { 'לוטוס לבן': 'white-lotus', 'הגל הגדול': 'great-wave', 'לוטוס ורוד': 'pink-lotus' };
+      var txId = order && order.id ? order.id : 'KYDO-NOID-' + Date.now();
+      window.gtag('event', 'purchase', {
+        transaction_id: txId,
+        value: 329,
+        currency: 'ILS',
+        shipping: 0,
+        tax: 0,
+        items: [{
+          item_id: 'flowboard' + (order && variants[order.model] ? '-' + variants[order.model] : ''),
+          item_name: 'FlowBoard',
+          item_brand: 'KYDO',
+          item_category: 'באלאנס בורד',
+          item_variant: order && order.model ? order.model : undefined,
+          price: 329,
+          quantity: 1
+        }]
+      });
+      try { if (gaStore) gaStore.setItem(gaKey, txId); } catch (err) {}
     }
   })();
 </script>
