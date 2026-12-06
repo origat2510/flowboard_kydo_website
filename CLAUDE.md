@@ -18,7 +18,7 @@ In practice: after any meaningful code or configuration change, update "Project 
 
 ## Project Status
 
-_Last updated: 2026-12-03._
+_Last updated: 2026-12-06._
 
 **Live site:** https://kydo.co.il, served by GitHub Pages from the root of `main` (repo `origat2510/flowboard_kydo_website`). `CNAME` at the repo root holds `kydo.co.il`; there is no build step and no `public/` folder. Never delete `CNAME`.
 
@@ -52,7 +52,9 @@ _Last updated: 2026-12-03._
 
 **Meta Pixel (2026-11-29):** Pixel ID `1838399194016494`. The official base code (with `<noscript>`) sits right before `</head>` in all 6 pages and sends `PageView` on every load; any new page must get the same snippet. Events in `index.html`'s order-form script, all through a guarded `track()` helper so a blocked pixel never breaks ordering: `ViewContent` once per model when it is chosen (card button or radio), `AddToCart` on a product card's "הזמינו עכשיו" (there is no cart), `Lead` after the order is sent, `InitiateCheckout` (329, `ILS`) only once Web3Forms confirms the order arrived. `thank-you.html` fires `Purchase` (`value: 329, currency: 'ILS'`) **once**: per order id (flag in `localStorage`, eventID `purchase-<id>`), or once per browser session when no order is stored. `privacy.html` already discloses Meta Pixel.
 
-**SEO (2026-12-03):** `robots.txt` (allow all, points to the sitemap) and `sitemap.xml` (the 6 public pages) sit at the repo root. `thank-you.html` stays `noindex` and out of the sitemap; do not block it in `robots.txt`, or Google cannot see its `noindex`. Add any new public page to `sitemap.xml` and update `lastmod` when a page changes. The home page title, description and Open Graph / Twitter tags describe the product plainly ("באלאנס בורד מעץ").
+**SEO (2026-12-03):** `robots.txt` (allow all, points to the sitemap) and `sitemap.xml` (the 6 public pages) sit at the repo root. `thank-you.html` stays `noindex` and out of the sitemap; do not block it in `robots.txt`, or Google cannot see its `noindex`. Add any new public page to `sitemap.xml` and update `lastmod` when a page changes. Home page (2026-12-06): title, og:title and twitter:title are "KYDO | FlowBoard - באלאנס בורד מעץ שכיף להשאיר בסלון"; description, og:description and twitter:description are "FlowBoard של KYDO: באלאנס בורד ולוח שיווי משקל מעץ לחיזוק הליבה והיציבה, שהופך לפריט אמנות על הקיר בסיום האימון. משלוח חינם לכל הארץ." No em dashes (—) in any page's meta tags or image alts. Share image: `images/og-share.jpg` (1200×630 JPG crop of `hero-bg.png`, ~256KB) for `og:image` and `twitter:image`. JSON-LD in `index.html`'s `<head>`: an `@graph` with `Organization` (logo `images/favicon.png`, phone, email, Tel Aviv-Yafo) and `Product` ("FlowBoard - באלאנס בורד מעץ", 329 ILS, InStock, free shipping in IL, delivery 0–2 handling + 1–5 transit days ≈ the 7 business days promised). Keep its price and shipping in step with the page. Content images' alts describe the scene and include "באלאנס בורד מעץ FlowBoard"; the order-form radio thumbnails keep `alt=""` on purpose (the label text names the model).
+
+**Favicon (2026-12-06):** `images/favicon.png` (512×512, the KYDO mountain-and-wave mark, black on white) is linked from all 7 pages right after the canonical link: `<link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png">` and `<link rel="apple-touch-icon" href="images/favicon.png">`. Relative paths, like every other image; any new page gets the same two lines.
 
 **Payment settings — `config/payment.js`** (the only file to edit for payments):
 - `paymentLinks['white-lotus' | 'great-wave' | 'pink-lotus']`: all three hold the **same Grow link** (`https://pay.grow.link/MTA5MDIw~…NDM3NDQ0OA`), since every model costs 329. Empty → the customer sees an order confirmation and a representative sends a payment link.
@@ -60,6 +62,7 @@ _Last updated: 2026-12-03._
 
 ## Next Steps
 
+- [ ] After deploy, run https://kydo.co.il through Google's Rich Results Test (Product) and the Facebook Sharing Debugger (to refresh the WhatsApp/Facebook preview to `og-share.jpg`).
 - [ ] Click Verify for kydo.co.il in Google Search Console (the file `googled49df8f7ca5cff85.html` is at the repo root; never delete or edit it), submit https://kydo.co.il/sitemap.xml and request indexing of the home page.
 - [ ] Tell grow the 2 missing terms items (age limit, product liability) are live on https://kydo.co.il/terms.html and ask for final approval.
 - [ ] Place one real test order on https://kydo.co.il: confirm the email arrives through Web3Forms, the Grow page opens, and after paying it lands on the thank-you page with the summary.
