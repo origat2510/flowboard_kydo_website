@@ -410,91 +410,71 @@
       <a href="privacy.html">מדיניות פרטיות</a>
       <a href="accessibility.html">הצהרת נגישות</a>
     </nav>
-    <p class="footer-copy">© 2026 <bdi>KYDO</bdi>. כל הזכויות שמורות. · עוסק פטור 318722477</p>
+    <p class="footer-copy">© 2026 <bdi>KYDO</bdi>. כל הזכויות שמורות.</p>
   </div>
 </footer>
 
 <script>
   (function () {
-    // ── Order summary saved by the order form (index.html) before the redirect to grow ──
+    // ── Order saved by the order form (index.html) right before the redirect to grow ──
+    // Holds only the order id, first name and model. It is read once and deleted at once,
+    // so a refresh or a direct visit finds nothing and sends no Purchase.
     var order = null;
     try {
       order = JSON.parse(localStorage.getItem('kydo_last_order') || 'null');
-      // Keep personal details on the device for 30 days at most.
-      if (order && Date.now() - (order.savedAt || 0) > 30 * 24 * 60 * 60 * 1000) {
-        localStorage.removeItem('kydo_last_order');
-        order = null;
-      }
+      localStorage.removeItem('kydo_last_order');
     } catch (err) { order = null; }
+    // Payment follows the order within minutes: an older entry is not this visit's purchase.
+    if (!order || !order.id || Date.now() - (order.savedAt || 0) > 24 * 60 * 60 * 1000) return;
 
-    if (order && order.id) {
-      var rows = [
-        ['מספר הזמנה', order.id],
-        ['דגם', 'FlowBoard · ' + order.model],
-        ['שיטת קבלה', order.delivery],
-        ['כתובת', order.address],
-        ['שם', order.name],
-        ['טלפון', order.phone],
-        ['אימייל', order.email],
-        ['סה״כ שולם', order.total],
-      ].filter(function (r) { return r[1]; });
-      var dl = document.getElementById('order-summary');
-      rows.forEach(function (r) {
-        var row = document.createElement('div');
-        var dt = document.createElement('dt'); dt.textContent = r[0];
-        var dd = document.createElement('dd'); dd.textContent = r[1];
-        if (r[0] === 'טלפון' || r[0] === 'אימייל' || r[0] === 'מספר הזמנה') dd.dir = 'ltr';
-        if (r[0] === 'מספר הזמנה') dd.style.whiteSpace = 'nowrap';
-        row.append(dt, dd);
-        dl.append(row);
-      });
-      dl.hidden = false;
-      document.getElementById('summary-title').hidden = false;
-      var first = (order.name || '').split(/\s+/)[0];
-      if (first) document.getElementById('thanks-title').textContent = 'תודה ' + first + '! התשלום התקבל';
-    }
+    var rows = [
+      ['מספר הזמנה', order.id],
+      ['דגם', 'FlowBoard · ' + order.model],
+      ['סה״כ שולם', '329 ₪'],
+    ].filter(function (r) { return r[1]; });
+    var dl = document.getElementById('order-summary');
+    rows.forEach(function (r) {
+      var row = document.createElement('div');
+      var dt = document.createElement('dt'); dt.textContent = r[0];
+      var dd = document.createElement('dd'); dd.textContent = r[1];
+      if (r[0] === 'מספר הזמנה') { dd.dir = 'ltr'; dd.style.whiteSpace = 'nowrap'; }
+      row.append(dt, dd);
+      dl.append(row);
+    });
+    dl.hidden = false;
+    document.getElementById('summary-title').hidden = false;
+    // Entries saved before the 2026-12 change still hold the full name.
+    var first = order.firstName || (order.name || '').split(/\s+/)[0];
+    if (first) document.getElementById('thanks-title').textContent = 'תודה ' + first + '! התשלום התקבל';
 
-    // ── Meta Pixel Purchase: once per order (or once per visit when no order is stored) ──
-    var key = 'kydo_purchase_tracked_' + (order && order.id ? order.id : 'session');
-    var store = null, already = false;
+    // ── Purchase: only here, only for a stored order, so once per order ──
     try {
-      store = order && order.id ? window.localStorage : window.sessionStorage;
-      already = store.getItem(key) === '1';
-    } catch (err) { store = null; }
-    if (!already && typeof window.fbq === 'function') {
-      window.fbq('track', 'Purchase', { value: 329, currency: 'ILS' }, order && order.id ? { eventID: 'purchase-' + order.id } : undefined);
-      try { if (store) store.setItem(key, '1'); } catch (err) {}
-    }
-
-    // ── GA4 purchase: once per order (or once per visit when no order is stored) ──
-    // Its own flag, so a blocked Meta Pixel never stops GA4 and vice versa.
-    var gaKey = 'kydo_ga4_purchase_' + (order && order.id ? order.id : 'session');
-    var gaStore = null, gaDone = false;
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'Purchase', { value: 329, currency: 'ILS' }, { eventID: 'purchase-' + order.id });
+      }
+    } catch (err) {}
     try {
-      gaStore = order && order.id ? window.localStorage : window.sessionStorage;
-      gaDone = gaStore.getItem(gaKey) !== null;
-    } catch (err) { gaStore = null; }
-    if (!gaDone && typeof window.gtag === 'function') {
-      var variants = { 'לוטוס לבן': 'white-lotus', 'הגל הגדול': 'great-wave', 'לוטוס ורוד': 'pink-lotus' };
-      var txId = order && order.id ? order.id : 'KYDO-NOID-' + Date.now();
-      window.gtag('event', 'purchase', {
-        transaction_id: txId,
-        value: 329,
-        currency: 'ILS',
-        shipping: 0,
-        tax: 0,
-        items: [{
-          item_id: 'flowboard' + (order && variants[order.model] ? '-' + variants[order.model] : ''),
-          item_name: 'FlowBoard',
-          item_brand: 'KYDO',
-          item_category: 'באלאנס בורד',
-          item_variant: order && order.model ? order.model : undefined,
-          price: 329,
-          quantity: 1
-        }]
-      });
-      try { if (gaStore) gaStore.setItem(gaKey, txId); } catch (err) {}
-    }
+      if (typeof window.gtag === 'function') {
+        var variants = { 'לוטוס לבן': 'white-lotus', 'הגל הגדול': 'great-wave', 'לוטוס ורוד': 'pink-lotus' };
+        var variant = order.modelId || variants[order.model];
+        window.gtag('event', 'purchase', {
+          transaction_id: order.id,
+          value: 329,
+          currency: 'ILS',
+          shipping: 0,
+          tax: 0,
+          items: [{
+            item_id: 'flowboard' + (variant ? '-' + variant : ''),
+            item_name: 'FlowBoard',
+            item_brand: 'KYDO',
+            item_category: 'באלאנס בורד',
+            item_variant: order.model || undefined,
+            price: 329,
+            quantity: 1
+          }]
+        });
+      }
+    } catch (err) {}
   })();
 </script>
 
