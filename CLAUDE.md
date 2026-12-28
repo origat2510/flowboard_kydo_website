@@ -18,7 +18,7 @@ In practice: after any meaningful code or configuration change, update "Project 
 
 ## Project Status
 
-_Last updated: 2026-12-13 (favicon fixed for Google Search: root favicon.ico, 48px-multiple PNGs)._
+_Last updated: 2026-12-28 (brand video sound toggle; larger "הסיפור שלנו" text on desktop)._
 
 **Live site:** https://kydo.co.il, served by GitHub Pages from the root of `main` (repo `origat2510/flowboard_kydo_website`). `CNAME` at the repo root holds `kydo.co.il`; there is no build step and no `public/` folder. Never delete `CNAME`.
 
@@ -34,6 +34,10 @@ _Last updated: 2026-12-13 (favicon fixed for Google Search: root favicon.ico, 48
 **Pages:** `index.html` (all CSS and JS inline), `thank-you.html` (post-payment page, `noindex`, not linked from the site), `terms.html`, `shipping.html`, `cancellation.html` (returns and online cancellation form), `privacy.html`, `accessibility.html`. Canonical, `og:url` and share-image URLs are absolute on `https://kydo.co.il`.
 
 **Copy and design polish (2026-11-24):** nav link to `#concept` reads "ה-FlowBoard" (desktop and mobile), nav CTAs read "להזמנה"; the KPI strip's "3 עיצובים" uses an inline lotus SVG; the gallery heading has no subtitle; spec table rows are "נשיאת משקל" and "הדפסת UV בחדות גבוהה, עמידה בפני שחיקה ודהייה". The logo PNG is dark brown on transparent, so every page's footer recolors it with `footer .logo img { height: 64px; filter: brightness(0) invert(0.93) sepia(0.22); }` (warm off-white); keep that rule on any new page.
+
+**Brand video sound (2026-12-28):** `videos/brand-video.mp4` is 1080p H.264 with a stereo AAC track (47s, 27.5MB, compressed from a 4K master that is not in the repo; keep any replacement around 20–35MB). `action-demo.mp4` has no audio. The markup keeps `autoplay muted loop playsinline` as the fallback; once the video is on screen the script in `index.html` tries to play with sound and goes back to muted autoplay if the browser blocks it. The `.video-sound` button ("הפעלת סאונד" / "השתקת סאונד") is always visible and follows the video's own muted state. Unmuted playback pauses when scrolled away and resumes on return; `prefers-reduced-motion` gets no automatic start.
+
+**"הסיפור שלנו" text (2026-12-28):** from 1024px up, heading and paragraphs scale with viewport width (`clamp`, line-height 1.9) because the photo's height does too; smaller screens are unchanged.
 
 **Reviews ("מה אומרים עלינו", `#reviews`):** avatars are 64×64 circles (`.review-meta img`). `review-nir.webp` and `review-yonatan.webp` are 256px crops of just the profile circle in the customers' iPhone screenshots (`nir2.PNG` / `yona2.PNG`: circle centre 583,1125, radius ≈387 in the 1170×2532 originals; cropped at radius 375 so no blurred ring shows). `review-itay.webp` is a full-width square of `itay2.jpeg` (0,95 → 1206,1301) so the whole tube and board are visible. The source photos are not committed; they sit untracked in the main checkout's `images/`.
 
@@ -78,6 +82,7 @@ _Last updated: 2026-12-13 (favicon fixed for Google Search: root favicon.ico, 48
 
 ## Next Steps
 
+- [ ] Check the brand video's sound and its button on a real iPhone (Safari), Android and desktop Chrome.
 - [ ] After deploy, run https://kydo.co.il through Google's Rich Results Test (Product) and the Facebook Sharing Debugger (to refresh the WhatsApp/Facebook preview to `og-share.jpg`).
 - [ ] In GA4, mark `purchase` as a key event (conversion) and check in DebugView / Realtime that page views and the test order's purchase arrive.
 - [ ] In Meta Events Manager, check whether Automatic Advanced Matching is on (if so, keep it disclosed or turn it off); in Clarity settings, keep Masking on Balanced or Strict.
@@ -108,7 +113,7 @@ Where a skill's generic rule conflicts with this file, `PRODUCT.md` or an explic
 ## Icon Usage
 Icons are in `icons/sprite.svg` (Heroicons v2 outline, 24×24).  
 Use: `<svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#icon-NAME"></use></svg>`  
-Available IDs: check, check-circle, shield-check, photo, bolt, compass, arrow-right, arrow-left, chevron-down, chat, star, cube, home, clock, map-pin, truck, wrench, heart, info, x, menu, sun, wave, lock, sparkles, tag
+Available IDs: check, check-circle, shield-check, photo, bolt, compass, arrow-right, arrow-left, chevron-down, chat, star, cube, home, clock, map-pin, truck, wrench, heart, info, x, menu, sun, wave, lock, sparkles, tag, speaker-on, speaker-off
 
 ---
 

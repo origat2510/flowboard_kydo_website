@@ -1312,6 +1312,16 @@
 
     .story-text p strong { color: var(--accent); font-weight: 700; }
 
+    /* Desktop: the photo's height grows with the viewport (3:4 of half the width), so the text scales with it */
+    @media (min-width: 1024px) {
+      .story-text h2 { font-size: clamp(2.8rem, 3.8vw, 4.25rem); line-height: 1.15; }
+      .story-text p {
+        font-size: clamp(1.125rem, 1.65vw, 2rem);
+        line-height: 1.9;
+        margin-bottom: 1.5em;
+      }
+    }
+
     .story-img {
       position: relative;
       overflow: hidden;
@@ -1327,6 +1337,7 @@
        ABOUT VIDEO — brand clip embedded in "על המוצר"
     =========================================== */
     .about-video {
+      position: relative;
       width: 100%;
       max-width: 896px;
       margin-inline: auto;
@@ -1343,7 +1354,28 @@
       object-fit: cover;
       display: block;
     }
+    .video-sound {
+      position: absolute;
+      top: 1rem;
+      inset-inline-start: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--accent);
+      box-shadow: var(--sh);
+      font: 700 1rem/1.2 'Heebo', sans-serif;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .video-sound:hover { background: var(--accent); color: var(--white); }
+    .video-sound .icon { width: 24px; height: 24px; }
     @media (max-width: 767px) {
+      .video-sound { top: 0.5rem; inset-inline-start: 0.5rem; }
       .about-video { border-radius: 16px; }
     }
 
@@ -1703,6 +1735,10 @@
       <video autoplay muted loop playsinline controls preload="metadata" poster="images/training-new.webp" aria-label="סרטון תדמית FlowBoard">
         <source src="videos/brand-video.mp4" type="video/mp4" />
       </video>
+      <button type="button" class="video-sound">
+        <svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#icon-speaker-off"></use></svg>
+        <span>הפעלת סאונד</span>
+      </button>
     </div>
   </div>
 </section>
@@ -2270,6 +2306,61 @@
       v.pause();
     });
   }
+
+  // ── Brand video sound: play with sound if the browser allows it, otherwise stay muted; button toggles ──
+  (() => {
+    const video = document.querySelector('.about-video video');
+    const btn = document.querySelector('.video-sound');
+    if (!video || !btn) return;
+    const icon = btn.querySelector('use');
+    const label = btn.querySelector('span');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let userChose = false;
+    let pausedByScroll = false;
+
+    const render = () => {
+      icon.setAttribute('href', 'icons/sprite.svg#icon-speaker-' + (video.muted ? 'off' : 'on'));
+      label.textContent = video.muted ? 'הפעלת סאונד' : 'השתקת סאונד';
+    };
+
+    const tryWithSound = () => {
+      video.muted = false;
+      video.play().catch((err) => {
+        if (err.name !== 'NotAllowedError' || userChose) return;
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    };
+
+    btn.addEventListener('click', () => {
+      userChose = true;
+      video.muted = !video.muted;
+      if (!video.muted) {
+        if (video.volume === 0) video.volume = 1;
+        video.play().catch(() => {});
+      }
+    });
+    video.addEventListener('volumechange', render);
+
+    // Sound starts only while the video is on screen, and never keeps playing after scrolling away
+    let tried = reducedMotion;
+    new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (entry.intersectionRatio >= 0.5) {
+        if (!tried && !userChose && video.muted) {
+          tried = true;
+          tryWithSound();
+        } else if (pausedByScroll) {
+          video.play().catch(() => {});
+        }
+        pausedByScroll = false;
+      } else if (!video.muted && !video.paused) {
+        pausedByScroll = true;
+        video.pause();
+      }
+    }, { threshold: 0.5 }).observe(video);
+    render();
+  })();
 
   // ── Design carousel dots (mobile horizontal scroll-snap) ───
   const designsGrid = document.querySelector('.designs-grid');
